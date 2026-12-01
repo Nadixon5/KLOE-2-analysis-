@@ -25,25 +25,37 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
     double accidentalProbability = 0.4359;
     TRandom3 rand(0);
+    TRandom3 smearRand(0);
 
-    // Z dopasowania funkcji Gaussa
-    const double pionMass1SigmaMC = 21.1367;
-    const double pionMass2SigmaMC = 21.0655;
-    const double pionMass1SigmaData = 22.2932;
-    const double pionMass2SigmaData = 21.9706;
+    // Aktualne sigmy z fitow
 
-    const double sigmaEKS_MC = 46.0933;
-    const double sigmaPxKS_MC = 26.182;
-    const double sigmaPyKS_MC = 28.415;
-    const double sigmaPzKS_MC = 25.121;
-    
-    const double sigmaEKS_Data = 49.4114;
-    const double sigmaPxKS_Data = 28.209;
-    const double sigmaPyKS_Data = 30.585;
-    const double sigmaPzKS_Data = 26.499;
+    const double pionMass1SigmaMC   = 23.1833;
+    const double pionMass2SigmaMC   = 22.7756;
 
-    const double pionAngleSigmaMC = 3.46682;
-    const double pionAngleSigmaData = 3.64829;
+    const double pionMass1SigmaData = 22.4307;
+    const double pionMass2SigmaData = 22.0449;
+
+    const double sigmaPxKS_MC       = 28.9229;
+    const double sigmaPyKS_MC       = 31.587;
+    const double sigmaPzKS_MC       = 26.9495;
+    const double sigmaEKS_MC        = 49.6146;
+
+    const double sigmaPxKS_Data     = 28.1326;
+    const double sigmaPyKS_Data     = 30.512;
+    const double sigmaPzKS_Data     = 26.4099;
+    const double sigmaEKS_Data      = 50.1048;
+
+    const double pionAngleSigmaMC   = 3.6527;
+    const double pionAngleSigmaData = 3.816;
+
+    // Rozmycia !?
+    const double smearDeltaE = sqrt(pow(50.1048,2) - pow(49.6146,2));
+    const double smearDeltaPx = sqrt(pow(28.9229,2) - pow(28.1326,2)); // OK 
+    const double smearDeltaPy = sqrt(pow(31.587,2) - pow(30.512,2));
+    const double smearDeltaPz = sqrt(pow(26.9495,2) - pow(26.4099,2));
+    const double smearMass1   = sqrt(pow(23.1833,2) - pow(22.4307,2)); // OK
+    const double smearMass2   = sqrt(pow(22.7756,2) - pow(22.0449,2)); // OK
+    const double smearPionAngle = sqrt(pow(3.816,2) - pow(3.6527,2));
 
     // tak musi być, żebym nie połączyła wszystkie pliki w jeden histogram!
     TChain mc("KS_3PI0/h1");
@@ -65,7 +77,6 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     UInt_t phiwordmc;
     UInt_t Kswordmc;
     UInt_t Klwordmc;
-    //Int_t ncl;
     UInt_t filfowd;
     UShort_t Ecltag;
     UChar_t nsel[4];
@@ -92,7 +103,6 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     mc.SetBranchAddress("Klwordmc", &Klwordmc);
     mc.SetBranchAddress("phidec", &phidec);
     mc.SetBranchAddress("lxy", &lxy);
-    //mc.SetBranchAddress("ncl", &ncl);
     mc.SetBranchAddress("pnum1", pnum1);
     mc.SetBranchAddress("speng", speng);
 
@@ -108,7 +118,6 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     data.SetBranchAddress("filfowd", &filfowd);
     data.SetBranchAddress("Ecltag", &Ecltag);
     data.SetBranchAddress("nsel", nsel);
-    //data.SetBranchAddress("ncl", &ncl);
 
     // Histogramy
     // TH1F("nazwa", "tytuł", liczba_binów, minimum_X, maksimum_X)
@@ -118,23 +127,6 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
     TH1F *hMassData =
     new TH1F("hMassData","K_{S} from 4#gamma;M_{K_{S}} [MeV/c^{2}];Events",250,200,700);
-
-    // TH1F *hPxMC =
-    // new TH1F("hPxMC","P_{x};P_{x} [MeV/c];Events",200,-250,250);
-    // TH1F *hPxData =
-    // new TH1F("hPxData","P_{x};P_{x} [MeV/c];Events",200,-250,250);
-    // TH1F *hPyMC =
-    // new TH1F("hPyMC","P_{y};P_{y} [MeV/c];Events",200,-250,250);
-    // TH1F *hPyData =
-    // new TH1F("hPyData","P_{y};P_{y} [MeV/c];Events",200,-250,250);
-    // TH1F *hPzMC =
-    // new TH1F("hPzMC","P_{z};P_{z} [MeV/c];Events",200,-250,250);
-    // TH1F *hPzData =
-    // new TH1F("hPzData","P_{z};P_{z} [MeV/c];Events",200,-250,250);
-    // TH1F *hPMC =
-    // new TH1F("hPMC","|P|;|P| [MeV/c];Events",200,0,250);
-    // TH1F *hPData =
-    // new TH1F("hPData","|P|;|P| [MeV/c];Events",200,0,250);
 
     TH1F *hDeltaPxMC =
     new TH1F("hDeltaPxMC","Delta P_{x};#Delta P_{x} [MeV/c];Events",200,-300,300);
@@ -227,10 +219,22 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     new TH1F("hDeltaEData","#Delta E_{K_{S}};E_{K_{S}}^{crash}-E_{K_{S}}^{4#gamma} [MeV];Events",200,-300,300);
 
     TH2D *hBetaVsEcrashMC = 
-    new TH2D("hBetaVsEcrashMC","MC;#beta;E_{KL crash} [MeV]",100, 0.18, 0.28,100, 100, 1100);
+    new TH2D("hBetaVsEcrashMC","MC;#beta;E_{KL crash} [MeV]",100, 0.18, 0.28,100, 100, 800);
 
     TH2D *hBetaVsEcrashData = 
     new TH2D("hBetaVsEcrashData","Data;#beta;E_{KL crash} [MeV]",100, 0.18, 0.28,100, 100, 800);
+
+    TH1F *hEKS4GammaMC =
+    new TH1F("hEKS4GammaMC","K_{S} energy from 4#gamma;E_{K_{S}}^{4#gamma} [MeV];Events",120,200,800);
+
+    TH1F *hEKS4GammaData =
+    new TH1F("hEKS4GammaData","K_{S} energy from 4#gamma;E_{K_{S}}^{4#gamma} [MeV];Events",120,200,800);
+
+    TH1F *hDeltaENormMC = new TH1F("hDeltaENormMC",
+    "Normalized #Delta E_{K_{S}};#Delta E_{K_{S}}/#sigma_{#Delta E_{K_{S}}};Events",120,-5,5);
+
+    TH1F *hDeltaENormData = new TH1F("hDeltaENormData",
+    "Normalized #Delta E_{K_{S}};#Delta E_{K_{S}}/#sigma_{#Delta E_{K_{S}}};Events",120,-5,5);
 
     //  Counters
     Long64_t nAllEventsMC   = 0;
@@ -258,6 +262,9 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     Long64_t nAfterFilfowdData = 0;
     Long64_t nAfterECLData = 0; 
     Long64_t nAfterTrackVetoData = 0; 
+
+    double nBefore = 0.0;
+    double nAfter = 0.0;
 
     //-------------------------------------------------------//
     // -------------------Event loop dla mc------------------//
@@ -306,7 +313,7 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
         // if (Kswordmc == 1799) continue;
         // nAfterKswordmcRozne++;
-        // if (Kswordmc != 1799) continue;
+        if (Kswordmc != 1799) continue;
         // nAfterKswordmcRowne++;
 
         //---PHIWORDMC---//
@@ -315,6 +322,8 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         // nAfterPhiwordmcRozne++;
         // if (phiwordmc != 1034) continue;
         // nAfterPhiwordmcRowne++;
+
+        nBefore += wMC;
 
         //--- ACCIDENTAL CORRECTION ---//
 
@@ -348,11 +357,13 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
         if(nprontiCorrected != 4) continue;
 
+        nAfter += wMC;
+
 
         //---BETA SMEARING---//
-        double betaSmeared = beta * (1.0 + 0.0142* gRandom->Gaus(0.0, 1.0)) + 0.00022;
+        double betaSmeared = beta * (1.0 + 0.0141* gRandom->Gaus(0.0, 1.0)) + 0.0002;
 
-        //---KOREKCJA SKALI ENERGII---//
+        // ---KOREKCJA SKALI ENERGII---//
         for(int i=0; i<4; i++) {
 
             int idx = survivingPrompt[i];
@@ -456,10 +467,11 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         double deltaPy = KScr.Py() - KS.Py();
         double deltaPz = KScr.Pz() - KS.Pz();
 
-        hDeltaEMC->Fill(deltaE,  wMC);
-        hDeltaPxMC->Fill(deltaPx, wMC);
-        hDeltaPyMC->Fill(deltaPy, wMC);
-        hDeltaPzMC->Fill(deltaPz, wMC);
+        hDeltaEMC->Fill(deltaE + smearRand.Gaus(0.0, smearDeltaE), wMC);
+        hDeltaENormMC->Fill((deltaE + smearRand.Gaus(0.0, smearDeltaE)) / sigmaEKS_MC,wMC);
+        hDeltaPxMC->Fill(deltaPx + smearRand.Gaus(0.0, smearDeltaPx), wMC);
+        hDeltaPyMC->Fill(deltaPy + smearRand.Gaus(0.0, smearDeltaPy), wMC);
+        hDeltaPzMC->Fill(deltaPz + smearRand.Gaus(0.0, smearDeltaPz), wMC);
 
         // ------------------------------------------------------------
         // BOOST TO KS REST FRAME
@@ -567,10 +579,9 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
         if(bestCombination >= 0)
         {
-            hPionMass1MC->Fill(bestMass1, wMC);
-            hPionMass2MC->Fill(bestMass2, wMC);
-
-            hPionAngleMC->Fill(bestAngle, wMC);
+            hPionMass1MC->Fill(bestMass1 + smearRand.Gaus(0.0, smearMass1), wMC);
+            hPionMass2MC->Fill(bestMass2 + smearRand.Gaus(0.0, smearMass2), wMC);
+            hPionAngleMC->Fill(bestAngle + smearRand.Gaus(0.0, smearPionAngle), wMC);;
 
             hChi2_2piMC->Fill(bestChi2, wMC);
         }
@@ -578,10 +589,7 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         
         // Fill histograms
         hMassMC->Fill(KS.M(),wMC);
-        // hPxMC->Fill(KS.Px(),wMC);
-        // hPyMC->Fill(KS.Py(),wMC);
-        // hPzMC->Fill(KS.Pz(),wMC);
-        // hPMC->Fill(KS.P(),wMC);
+        hEKS4GammaMC->Fill(KS.E(),wMC);
         hBetaMC->Fill(betaSmeared,wMC);
         // hBetaMC->Fill(beta,wMC);
         hPosoEnergyMC->Fill(poso[4],wMC);
@@ -751,12 +759,6 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         hDeltaPyData->Fill(deltaPy, wData);
         hDeltaPzData->Fill(deltaPz, wData);
 
-        // ------------------------------------------------------------
-        // BOOST TO KS REST FRAME
-        //
-        // KScr = KS four-momentum determined from KL crash.
-        // We boost all photons by -beta(KS).
-        // ------------------------------------------------------------
 
         TVector3 betaKS = KScr.BoostVector();
 
@@ -867,11 +869,8 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         
         // Fill histograms
         hMassData->Fill(KS.M(),wData);
-        // hPxData->Fill(KS.Px(),wData);
-        // hPyData->Fill(KS.Py(),wData);
-        // hPzData->Fill(KS.Pz(),wData);
-        // hPData->Fill(KS.P(),wData);
-
+        hEKS4GammaData->Fill(KS.E(),wData);
+        hDeltaENormData->Fill(deltaE / sigmaEKS_Data, wData);
         hBetaData->Fill(beta,wData);
         hPosoEnergyData->Fill(poso[4],wData);
         hBetaVsEcrashData->Fill(beta, poso[4], wData);
@@ -932,6 +931,15 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     }
 
 /////////////////////////////////////////////////////////////////////////////
+
+cout << "\n===== RECONSTRUCTION EFFICIENCY =====" << endl;
+cout << "Events before accidental correction = " << nBefore << endl;
+cout << "Events after accidental correction  = " << nAfter << endl;
+
+if (nBefore > 0) {
+    cout << "Relative efficiency = "
+         << 100.0 * nAfter / nBefore << " %" << endl;
+}
 
 // cout << endl;
 // cout << "=== CUT CHECK MC ===" << endl;
@@ -1015,6 +1023,10 @@ fout.cd();
     hBetaVsEcrashMC->Write();
     hBetaVsEcrashData->Write();
 
+    hEKS4GammaMC->Write();
+    hEKS4GammaData->Write();
+    hDeltaENormMC->Write();
+    hDeltaENormData->Write();
 
 fout.Close();
 

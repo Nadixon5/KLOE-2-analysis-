@@ -35,10 +35,34 @@ void DrawMCData(TH1 *hMC,TH1 *hData,TCanvas *c,const char *pdf, bool normalizeMC
     c->Print(pdf);
 }
 
+void FitGaussian(TH1F* h, double xmin, double xmax)
+{
+    TF1 *gausFit = new TF1(
+        Form("fit_%s", h->GetName()),
+        "gaus",
+        xmin,
+        xmax
+    );
+
+    gausFit->SetParameters(
+        h->GetMaximum(),
+        h->GetMean(),
+        h->GetRMS()
+    );
+
+    TFitResultPtr result = h->Fit(gausFit, "RLS");
+
+    cout << "\nFit: " << h->GetName() << endl;
+    cout << "Mean  = " << gausFit->GetParameter(1)
+         << " +/- " << gausFit->GetParError(1) << endl;
+    cout << "Sigma = " << gausFit->GetParameter(2)
+         << " +/- " << gausFit->GetParError(2) << endl;
+}
+
 // GŁÓWNE MACRO
 void PlotStyle(
     const char *input = "KS_Reconstructed.root",
-    const char *output = "KLOE_analysis_results/ks3pi0_basic_cuts_trackveto_energycut650MeV_ACCIDENTALS_PROBABILITY_new.pdf")
+    const char *output = "KLOE_analysis_results/ks3pi0_we_shall_see.pdf")
 {
     gROOT->SetBatch(kTRUE);
 
@@ -103,6 +127,12 @@ void PlotStyle(
 
     TH2D *hBetaVsEcrashMC = (TH2D*)f->Get("hBetaVsEcrashMC");
     TH2D *hBetaVsEcrashData = (TH2D*)f->Get("hBetaVsEcrashData");
+
+    TH1F *hEKS4GammaMC = (TH1F*)f->Get("hEKS4GammaMC");
+    TH1F *hEKS4GammaData = (TH1F*)f->Get("hEKS4GammaData");
+
+    TH1F *hDeltaENormMC = (TH1F*)f->Get("hDeltaENormMC");
+    TH1F *hDeltaENormData = (TH1F*)f->Get("hDeltaENormData");
 
     TCanvas *c = new TCanvas("c","KS analysis",790,700);
 
@@ -190,32 +220,32 @@ void PlotStyle(
         //DrawMCData(hRminData,hRminMC,c,output,true);
     }
 
-    // ========================================================
-    // 9. GAMMA PRODUCTION TIME
-    // ========================================================
+    // // ========================================================
+    // // 9. GAMMA PRODUCTION TIME
+    // // ========================================================
 
-    if(hTGammaMC && hTGammaData){
-        DrawMCData(hTGammaMC,hTGammaData,c,output,true);
-        //DrawMCData(hTGammaData,hTGammaMC,c,output,true);
-    }
+    // if(hTGammaMC && hTGammaData){
+    //     DrawMCData(hTGammaMC,hTGammaData,c,output,true);
+    //     //DrawMCData(hTGammaData,hTGammaMC,c,output,true);
+    // }
 
-    // ========================================================
-    // 10. WSZYSTKIE RÓŻNICE CZASOWE
-    // ========================================================
+    // // ========================================================
+    // // 10. WSZYSTKIE RÓŻNICE CZASOWE
+    // // ========================================================
 
-    if(hDeltaTMC && hDeltaTData){
-        DrawMCData(hDeltaTMC,hDeltaTData,c,output,true);
-        //DrawMCData(hDeltaTData,hDeltaTMC,c,output,true);
-    }
+    // if(hDeltaTMC && hDeltaTData){
+    //     DrawMCData(hDeltaTMC,hDeltaTData,c,output,true);
+    //     //DrawMCData(hDeltaTData,hDeltaTMC,c,output,true);
+    // }
 
-    // ========================================================
-    // 11. MAKSYMALNA RÓŻNICA CZASOWA W ZDARZENIU
-    // ========================================================
+    // // ========================================================
+    // // 11. MAKSYMALNA RÓŻNICA CZASOWA W ZDARZENIU
+    // // ========================================================
 
-    if(hDeltaTMaxMC && hDeltaTMaxData){
-        DrawMCData(hDeltaTMaxMC,hDeltaTMaxData,c,output,true);
-        //DrawMCData(hDeltaTMaxData,hDeltaTMaxMC,c,output,true);
-    }
+    // if(hDeltaTMaxMC && hDeltaTMaxData){
+    //     DrawMCData(hDeltaTMaxMC,hDeltaTMaxData,c,output,true);
+    //     //DrawMCData(hDeltaTMaxData,hDeltaTMaxMC,c,output,true);
+    // }
 
     // ========================================================
     // 12. Chi^2_2pi
@@ -261,6 +291,24 @@ void PlotStyle(
 
     if(hDeltaEMC && hDeltaEData){
         DrawMCData(hDeltaEMC,hDeltaEData,c,output,true);
+        //DrawMCData(hDeltaEData,hDeltaEMC,c,output,true);
+    }
+
+    // ========================================================
+    // 18. Energy of KS
+    // ========================================================
+
+    if(hEKS4GammaMC && hEKS4GammaData){
+        DrawMCData(hEKS4GammaMC,hEKS4GammaData,c,output,true);
+        //DrawMCData(hDeltaEData,hDeltaEMC,c,output,true);
+    }
+
+    // ========================================================
+    // 19. Energy of KS normalized
+    // ========================================================
+
+    if(hDeltaENormMC && hDeltaENormData){
+        DrawMCData(hDeltaENormMC,hDeltaENormData,c,output,true);
         //DrawMCData(hDeltaEData,hDeltaEMC,c,output,true);
     }
 
@@ -602,6 +650,15 @@ void PlotStyle(
         << " +/- " << pionAngleSigmaData_err << " deg" << endl;
 
     cout << "======================================" << endl;
+
+    FitGaussian(hDeltaPxMC, -60, 60);
+    FitGaussian(hDeltaPyMC, -65, 65);
+    FitGaussian(hDeltaPzMC, -60, 60);
+    FitGaussian(hDeltaEMC, -110, 80);
+
+    FitGaussian(hPionMass1MC, 90, 180);
+    FitGaussian(hPionMass2MC, 90, 180);
+    FitGaussian(hPionAngleMC, 165, 185);
 
 
     // TF1 *fitbetaMC = new TF1("fitbetaMC", "gaus", 0.2, 0.225);
