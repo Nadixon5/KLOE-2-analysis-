@@ -13,15 +13,9 @@ void quick_check(const char *output="KS_Reconstructed.root")
     const double wMC = 1.0 * 400;
     const double wData = 1.0 * 400;
 
-    // Z dopasowania funkcji Gaussa
-    const double pionMass1MeanMC  = 137.157;
     const double pionMass1SigmaMC = 21.1367;
-    const double pionMass2MeanMC  = 136.595;
     const double pionMass2SigmaMC = 21.0655;
-
-    const double pionMass1MeanData  = 136.654;
     const double pionMass1SigmaData = 22.2932;
-    const double pionMass2MeanData  = 136.649;
     const double pionMass2SigmaData = 21.9706;
 
     const double sigmaEKS_MC = 46.0933;
@@ -227,6 +221,18 @@ void quick_check(const char *output="KS_Reconstructed.root")
     TH2D *hBetaVsEcrashData = 
     new TH2D("hBetaVsEcrashData","Data;#beta;E_{KL crash} [MeV]",100, 0.18, 0.28,100, 100, 800);
 
+    TH1F *hEKS4GammaMC =
+    new TH1F("hEKS4GammaMC","K_{S} energy from 4#gamma;E_{K_{S}}^{4#gamma} [MeV];Events",120,200,800);
+
+    TH1F *hEKS4GammaData =
+    new TH1F("hEKS4GammaData","K_{S} energy from 4#gamma;E_{K_{S}}^{4#gamma} [MeV];Events",120,200,800);
+
+    TH1F *hDeltaENormMC = new TH1F("hDeltaENormMC",
+    "Normalized #Delta E_{K_{S}};#Delta E_{K_{S}}/#sigma_{#Delta E_{K_{S}}};Events",120,-5,5);
+
+    TH1F *hDeltaENormData = new TH1F("hDeltaENormData",
+    "Normalized #Delta E_{K_{S}};#Delta E_{K_{S}}/#sigma_{#Delta E_{K_{S}}};Events",120,-5,5);
+
 
     //-------------------------------------------------------//
     // -------------------Event loop dla mc------------------//
@@ -240,6 +246,21 @@ void quick_check(const char *output="KS_Reconstructed.root")
 
         //---NPRONTI---//
         if(npronti!=4) continue;
+
+        //--- ECLTAG ---//
+        if(Ecltag == 0) continue;
+
+        //--- FILFOWD ---//
+        if((filfowd & (1 << 20)) == 0) continue;
+
+        //--- CRFLAG ---//
+        if(Crflag <= 0) continue;
+
+        //--- VETOCOS ---//
+        if(vetocos > 0) continue;
+
+        //--- Track veto ---//
+        if(nsel[0] > 0) continue;
 
         //-----------------------//
         //    KS from 4 gamma    //
@@ -293,6 +314,7 @@ void quick_check(const char *output="KS_Reconstructed.root")
         hDeltaPxMC->Fill(deltaPx, wMC);
         hDeltaPyMC->Fill(deltaPy, wMC);
         hDeltaPzMC->Fill(deltaPz, wMC);
+        hDeltaENormMC->Fill(deltaE / sigmaEKS_MC, wMC);
 
         // ------------------------------------------------------------
         // BOOST TO KS REST FRAME
@@ -418,6 +440,7 @@ void quick_check(const char *output="KS_Reconstructed.root")
         hBetaMC->Fill(beta,wMC);
         hPosoEnergyMC->Fill(poso[4],wMC);
         hBetaVsEcrashMC->Fill(beta, poso[4], wMC);
+        hEKS4GammaMC->Fill(KS.E(),wMC);
 
         double tGamma[10];
 
@@ -492,6 +515,21 @@ void quick_check(const char *output="KS_Reconstructed.root")
         data.GetEntry(iev);
 
         if(npronti!=4) continue;
+
+        //--- ECLTAG ---//
+        if(Ecltag == 0) continue;
+
+        //--- FILFOWD ---//
+        if((filfowd & (1 << 20)) == 0) continue;
+
+        //--- CRFLAG ---//
+        if(Crflag <= 0) continue;
+
+        //--- VETOCOS ---//
+        if(vetocos > 0) continue;
+
+        //--- Track veto ---//
+        if(nsel[0] > 0) continue;
 
         //-------------------------
         //    KS from 4 gamma    //
@@ -669,6 +707,8 @@ void quick_check(const char *output="KS_Reconstructed.root")
         hBetaData->Fill(beta,wData);
         hPosoEnergyData->Fill(poso[4],wData);
         hBetaVsEcrashData->Fill(beta, poso[4], wData);
+        hEKS4GammaData->Fill(KS.E(),wData);
+        hDeltaENormData->Fill(deltaE / sigmaEKS_Data, wData);
 
         double tGamma[10];
 
@@ -780,6 +820,10 @@ fout.cd();
     hBetaVsEcrashMC->Write();
     hBetaVsEcrashData->Write();
 
+    hEKS4GammaMC->Write();
+    hEKS4GammaData->Write();
+    hDeltaENormMC->Write();
+    hDeltaENormData->Write();
 
 fout.Close();
 

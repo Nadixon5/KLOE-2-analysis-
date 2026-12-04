@@ -62,7 +62,7 @@ void FitGaussian(TH1F* h, double xmin, double xmax)
 // GŁÓWNE MACRO
 void PlotStyle(
     const char *input = "KS_Reconstructed.root",
-    const char *output = "KLOE_analysis_results/ks3pi0_we_shall_see.pdf")
+    const char *output = "KLOE_analysis_results/ks3pi0_bawie_sie.pdf")
 {
     gROOT->SetBatch(kTRUE);
 

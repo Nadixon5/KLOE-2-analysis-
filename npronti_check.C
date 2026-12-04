@@ -11,8 +11,11 @@ void npronti_check()
     gSystem->Load("libPhysics");
     gStyle->SetOptStat(0);
 
-    double accidentalProbability = 0.4359;
+    double accidentalProbability = 0.439;
     TRandom3 rand(0);
+
+    const double wMC = 1.0 * 400;
+    const double wData = 1.0 * 400;
 
     Char_t npronti;
     UInt_t Kswordmc;
@@ -62,28 +65,28 @@ void npronti_check()
     data.SetBranchAddress("Ecltag", &Ecltag);
 
     TH1F *hnprontiMCAll =
-    new TH1F("hnprontiMCAll","npronti;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiMCAll","npronti;N_{prompt};Events",11, -0.5, 10.5);
 
     TH1F *hnprontiMCAllveto =
-    new TH1F("hnprontiMCAllveto","npronti;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiMCAllveto","npronti;N_{prompt};Events",11, -0.5, 10.5);
 
     TH1F *hnprontiMCKs =
-    new TH1F("hnprontiMCKs","npronti;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiMCKs","npronti;N_{prompt};Events",11, -0.5, 10.5);
 
     TH1F *hnprontiMCKsveto =
-    new TH1F("hnprontiMCKsveto","npronti;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiMCKsveto","npronti;N_{prompt};Events",11, -0.5, 10.5);
 
     TH1F *hnprontiData =
-    new TH1F("hnprontiData","npronti;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiData","npronti;N_{prompt};Events",11, -0.5, 10.5);
 
     TH1F *hnprontiDataveto =
-    new TH1F("hnprontiDataveto","npronti;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiDataveto","npronti;N_{prompt};Events",11, -0.5, 10.5);
 
     TH1F *hnprontiMCPnum1Corrected =
-    new TH1F("hnprontiMCPnum1Corrected","npronti corrected for pnum1;N_{prompt};Events",7, 0.5, 7.5);
+    new TH1F("hnprontiMCPnum1Corrected","npronti corrected for pnum1;N_{prompt};Events",11, -0.5, 10.5);
 
 
-    //Long64_t nprontiCount[11] = {0};
+    // Long64_t nprontiCount[11] = {0};
     Long64_t Nmc = mc.GetEntries();
     Long64_t Ndata = data.GetEntries();
     Long64_t accidentalCount[11][11] = {};
@@ -118,7 +121,9 @@ void npronti_check()
     {
         mc.GetEntry(iev);
 
-        if(npronti < 1 || npronti > 7) continue;
+        if (npronti > 10) continue;
+
+        // double eventWeight = (npronti <= 5) ? 400. : 1.;
 
         //--- NEW CONDITION ---//
         double Ecrash = poso[4];
@@ -136,7 +141,7 @@ void npronti_check()
         //--- VETOCOS ---//
         if(vetocos > 0) continue;
 
-        hnprontiMCAll->Fill(npronti);
+        hnprontiMCAll->Fill(npronti); //, eventWeight
 
         // if (Kswordmc == 1799)
         //     hnprontiMCKs->Fill(npronti);
@@ -147,7 +152,7 @@ void npronti_check()
         // if (Kswordmc == 1799)
         //     hnprontiMCKsveto->Fill(npronti);
 
-        hnprontiMCAllveto->Fill(npronti);
+        hnprontiMCAllveto->Fill(npronti); //, eventWeight
 
         //--- ACCIDENTALS ---//
         int nAccidental = 0;
@@ -166,7 +171,7 @@ void npronti_check()
 
         int nprontiCorrected = npronti - nAccidental;
 
-        hnprontiMCPnum1Corrected->Fill(nprontiCorrected);
+        hnprontiMCPnum1Corrected->Fill(nprontiCorrected); //, eventWeight
 
     }
 
@@ -211,7 +216,9 @@ void npronti_check()
     {
         data.GetEntry(iev);
 
-        if(npronti < 1 || npronti > 7) continue;
+        if (npronti > 10) continue;
+
+        // double eventWeight = (npronti <= 5) ? 400. : 1.;
 
         //--- NEW CONDITION ---//
         double Ecrash = poso[4];
@@ -229,12 +236,12 @@ void npronti_check()
         //--- VETOCOS ---//
         if(vetocos > 0) continue;
 
-        hnprontiData->Fill(npronti);
+        hnprontiData->Fill(npronti); //, eventWeight
 
         //--- Track veto ---//
         if(nsel[0] > 0) continue;
 
-        hnprontiDataveto->Fill(npronti);
+        hnprontiDataveto->Fill(npronti); //, eventWeight
     }
 
     TCanvas *c1 = new TCanvas("c1","",900,700);
@@ -290,6 +297,6 @@ void npronti_check()
 
     c1->Update();
 
-    c1->Print("KLOE_analysis_results/npronti_energycut_ON_new_probability.pdf");
+    c1->Print("KLOE_analysis_results/npronti_energycut_ON_new_probability_not_weighted.pdf");
 
 }

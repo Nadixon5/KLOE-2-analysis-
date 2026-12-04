@@ -15,6 +15,9 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     gSystem->Load("libPhysics");
     gStyle->SetOptStat(0);
 
+    TRandom3 rand(0);
+    TRandom3 smearRand(0);
+
     // Stałe
     const double M_PI0 = 134.9768;   // MeV
     const double c = 29.9792458;   // cm/ns  
@@ -23,33 +26,30 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     const double wMC = 1.0 * 400;
     const double wData = 1.0 * 400;
 
-    double accidentalProbability = 0.4359;
-    TRandom3 rand(0);
-    TRandom3 smearRand(0);
+    const double accidentalProbability = 0.439;
 
-    // Aktualne sigmy z fitow
+    // POWRÓT DO STARYCH WARTOŚCI
 
-    const double pionMass1SigmaMC   = 23.1833;
-    const double pionMass2SigmaMC   = 22.7756;
+    const double pionMass1SigmaMC = 21.1367;
+    const double pionMass2SigmaMC = 21.0655;
+    const double pionMass1SigmaData = 22.2932;
+    const double pionMass2SigmaData = 21.9706;
 
-    const double pionMass1SigmaData = 22.4307;
-    const double pionMass2SigmaData = 22.0449;
+    const double sigmaEKS_MC = 46.0933; // zmiana o +1!
+    const double sigmaPxKS_MC = 26.182;
+    const double sigmaPyKS_MC = 28.415;
+    const double sigmaPzKS_MC = 25.121;
+    
+    const double sigmaEKS_Data = 49.4114; //zmiana o -1!
+    const double sigmaPxKS_Data = 28.209;
+    const double sigmaPyKS_Data = 30.585;
+    const double sigmaPzKS_Data = 26.499;
 
-    const double sigmaPxKS_MC       = 28.9229;
-    const double sigmaPyKS_MC       = 31.587;
-    const double sigmaPzKS_MC       = 26.9495;
-    const double sigmaEKS_MC        = 49.6146;
-
-    const double sigmaPxKS_Data     = 28.1326;
-    const double sigmaPyKS_Data     = 30.512;
-    const double sigmaPzKS_Data     = 26.4099;
-    const double sigmaEKS_Data      = 50.1048;
-
-    const double pionAngleSigmaMC   = 3.6527;
-    const double pionAngleSigmaData = 3.816;
+    const double pionAngleSigmaMC = 3.46682;
+    const double pionAngleSigmaData = 3.64829;
 
     // Rozmycia !?
-    const double smearDeltaE = sqrt(pow(50.1048,2) - pow(49.6146,2));
+    const double smearDeltaE = sqrt(pow(50.1048,2) - pow(49.7146,2));
     const double smearDeltaPx = sqrt(pow(28.9229,2) - pow(28.1326,2)); // OK 
     const double smearDeltaPy = sqrt(pow(31.587,2) - pow(30.512,2));
     const double smearDeltaPz = sqrt(pow(26.9495,2) - pow(26.4099,2));
@@ -237,15 +237,14 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     "Normalized #Delta E_{K_{S}};#Delta E_{K_{S}}/#sigma_{#Delta E_{K_{S}}};Events",120,-5,5);
 
     //  Counters
-    Long64_t nAllEventsMC   = 0;
-    Long64_t nAftervetocosMC = 0;
-    Long64_t nAfterCrflagMC = 0;
-    Long64_t nAfterNprontiMC  = 0;
-    Long64_t nAfterBetaMC    = 0;
-    Long64_t nAfterCorrKLCrashEnergyMC = 0;
-    Long64_t nAfterFilfowdMC = 0;
-    Long64_t nAfterECLMC = 0; 
-    Long64_t nAfterTrackVetoMC = 0; 
+    // Long64_t nAllEventsMC   = 0;
+    // Long64_t nAftervetocosMC = 0;
+    // Long64_t nAfterCrflagMC = 0;
+    // Long64_t nAfterBetaMC    = 0;
+    // Long64_t nAfterCorrKLCrashEnergyMC = 0;
+    // Long64_t nAfterFilfowdMC = 0;
+    // Long64_t nAfterECLMC = 0; 
+    // Long64_t nAfterTrackVetoMC = 0; 
     
     Long64_t accidentalCount[11][11] = {};
     // Long64_t nAfterPhiwordmcRozne = 0;
@@ -253,18 +252,22 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
     // Long64_t nAfterKswordmcRozne = 0;
     // Long64_t nAfterKswordmcRowne = 0;
 
-    Long64_t nAllEventsData   = 0;
-    Long64_t nAftervetocosData = 0;
-    Long64_t nAfterCrflagData = 0;
-    Long64_t nAfterNprontiData  = 0;
-    Long64_t nAfterBetaData    = 0;
-    Long64_t nCutData = 0;
-    Long64_t nAfterFilfowdData = 0;
-    Long64_t nAfterECLData = 0; 
-    Long64_t nAfterTrackVetoData = 0; 
+    // Long64_t nAllEventsData   = 0;
+    // Long64_t nAftervetocosData = 0;
+    // Long64_t nAfterCrflagData = 0;
+    // Long64_t nAfterNprontiData  = 0;
+    // Long64_t nAfterBetaData    = 0;
+    // Long64_t nCutData = 0;
+    // Long64_t nAfterFilfowdData = 0;
+    // Long64_t nAfterECLData = 0; 
+    // Long64_t nAfterTrackVetoData = 0; 
 
     double nBefore = 0.0;
     double nAfter = 0.0;
+    double nBefore_0_5 = 0.0;
+    double nBefore_6_10 = 0.0;
+    double nAfter_0_5 = 0.0;
+    double nAfter_6_10 = 0.0;
 
     //-------------------------------------------------------//
     // -------------------Event loop dla mc------------------//
@@ -283,24 +286,23 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
         //---NPRONTI---//
         // if(npronti!=4) continue;
-        // nAfterNprontiMC++;
-        if(npronti < 1 || npronti > 7) continue;
+        if(npronti > 10) continue;
 
         //---ECLTAG---//
         if(Ecltag == 0) continue;
-        nAfterECLMC++;
+        // nAfterECLMC++;
 
         //---FILFOWD---//
         if ((filfowd & (1 << 20)) == 0) continue;
-        nAfterFilfowdMC++;
+        // nAfterFilfowdMC++;
 
         //---CRFLAG---//
         if(Crflag<=0) continue;
-        nAfterCrflagMC++;
+        // nAfterCrflagMC++;
 
         //---VETOCOS---//
         if(vetocos>0) continue;
-        nAftervetocosMC++;
+        // nAftervetocosMC++;
 
         //---NEW ENERGY CUT---///
         double Ecrash = poso[4];
@@ -313,8 +315,8 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
         // if (Kswordmc == 1799) continue;
         // nAfterKswordmcRozne++;
-        if (Kswordmc != 1799) continue;
-        // nAfterKswordmcRowne++;
+        // if (Kswordmc != 1799) continue;
+        // nAfterKswordmcRowne++;   
 
         //---PHIWORDMC---//
 
@@ -323,7 +325,23 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         // if (phiwordmc != 1034) continue;
         // nAfterPhiwordmcRowne++;
 
-        nBefore += wMC;
+        //--- CUT NA SKORYGOWANĄ ENERGIĘ ---//
+        // if (poso[4] < 150.) continue;
+        //nAfterCorrKLCrashEnergyMC++;
+
+        //---BETA---//
+        // if(beta < 0.2 || beta > 0.225) continue;
+        //nAfterBetaMC++;
+        
+        double efficiencyWeight = (npronti <= 5) ? 400.0 : 1.0;
+
+        nBefore += efficiencyWeight;
+
+        if(npronti <= 5)
+            nBefore_0_5 += efficiencyWeight;
+        else
+            nBefore_6_10 += efficiencyWeight;
+
 
         //--- ACCIDENTAL CORRECTION ---//
 
@@ -357,11 +375,16 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
         if(nprontiCorrected != 4) continue;
 
-        nAfter += wMC;
+        nAfter += efficiencyWeight;
+
+        if(npronti <= 5)
+            nAfter_0_5 += efficiencyWeight;
+        else
+            nAfter_6_10 += efficiencyWeight;
 
 
         //---BETA SMEARING---//
-        double betaSmeared = beta * (1.0 + 0.0141* gRandom->Gaus(0.0, 1.0)) + 0.0002;
+        double betaSmeared = beta * (1.0 + 0.01395* gRandom->Gaus(0.0, 1.0)) + 0.0002;
 
         // ---KOREKCJA SKALI ENERGII---//
         for(int i=0; i<4; i++) {
@@ -408,14 +431,6 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         }
 
         poso[4] = Ecrash;
-
-        //--- CUT NA SKORYGOWANĄ ENERGIĘ ---//
-        //if (poso[4] < 150.) continue;
-        //nAfterCorrKLCrashEnergyMC++;
-
-        //---BETA---//
-        //if(beta < 0.2 || beta > 0.225) continue;
-        //nAfterBetaMC++;
         
         //-----------------------//
         //    KS from 4 gamma    //
@@ -468,7 +483,7 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         double deltaPz = KScr.Pz() - KS.Pz();
 
         hDeltaEMC->Fill(deltaE + smearRand.Gaus(0.0, smearDeltaE), wMC);
-        hDeltaENormMC->Fill((deltaE + smearRand.Gaus(0.0, smearDeltaE)) / sigmaEKS_MC,wMC);
+        hDeltaENormMC->Fill(deltaE / sigmaEKS_MC,wMC); // + smearRand.Gaus(0.0, smearDeltaE))
         hDeltaPxMC->Fill(deltaPx + smearRand.Gaus(0.0, smearDeltaPx), wMC);
         hDeltaPyMC->Fill(deltaPy + smearRand.Gaus(0.0, smearDeltaPy), wMC);
         hDeltaPzMC->Fill(deltaPz + smearRand.Gaus(0.0, smearDeltaPz), wMC);
@@ -671,40 +686,39 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
         data.GetEntry(iev);
 
         // hNprontiData->Fill(npronti,wData);
-
-        nAllEventsData++;
+        // nAllEventsData++;
 
         //---TRACK VETO---//
         if(nsel[0] > 0) continue;
 
         //---ECLTAG---//
         if(Ecltag == 0) continue;
-        nAfterECLData++;
+        // nAfterECLData++;
 
         //---FILFOWD---//
         if ((filfowd & (1 << 20)) == 0) continue;
-        nAfterFilfowdData++;
+        // nAfterFilfowdData++;
 
         //---CRFLAG---//
         if(Crflag<=0) continue;
-        nAfterCrflagData++;
+        // nAfterCrflagData++;
 
         //---VETOCOS---//
         if(vetocos>0) continue;
-        nAftervetocosData++;
+        // nAftervetocosData++;
 
         //---NPRONTI---//
         if(npronti!=4) continue;
-        nAfterNprontiData++;
+        // nAfterNprontiData++;
 
         //---NEW ENERGY CUT---///
         double Ecrash = poso[4];
         if(Ecrash > 650) continue;
 
-        //if (poso[4] < 150.) continue;
+        // if (poso[4] < 150.) continue;
         //nCutData++;
 
-        //if(beta < 0.2 || beta > 0.225) continue;
+        // if(beta < 0.2 || beta > 0.225) continue;
         //nAfterBetaData++;
 
         //-------------------------
@@ -932,14 +946,18 @@ void KSReco_v1(const char *output="KS_Reconstructed.root")
 
 /////////////////////////////////////////////////////////////////////////////
 
-cout << "\n===== RECONSTRUCTION EFFICIENCY =====" << endl;
-cout << "Events before accidental correction = " << nBefore << endl;
-cout << "Events after accidental correction  = " << nAfter << endl;
+cout << "\n===== EFFICIENCY COUNTS =====" << endl;
 
-if (nBefore > 0) {
-    cout << "Relative efficiency = "
-         << 100.0 * nAfter / nBefore << " %" << endl;
-}
+cout << "Before (npronti 0-5):  " << nBefore_0_5 << endl;
+cout << "Before (npronti 6-10): " << nBefore_6_10 << endl;
+cout << "Before (total):        " << nBefore << endl;
+
+cout << "After (npronti 0-5):   " << nAfter_0_5 << endl;
+cout << "After (npronti 6-10):  " << nAfter_6_10 << endl;
+cout << "After (total):         " << nAfter << endl;
+
+cout << "Efficiency: "
+     << 100.0 * nAfter / nBefore << " %" << endl;
 
 // cout << endl;
 // cout << "=== CUT CHECK MC ===" << endl;
